@@ -1,11 +1,15 @@
 ---
-import logo from '../assets/logo-toulouse.svg?raw';
-interface Props { class?: string }
-const { class: cls } = Astro.props;
+/* Logo vectorial de ChickenRolla (trazado desde su web): gallina en var(--oro), wordmark en currentColor.
+   `solo="isotipo"` deja solo la gallina. */
+import logo from '../assets/logo/logo.svg?raw';
+import isotipo from '../assets/logo/isotipo.svg?raw';
+interface Props { class?: string; solo?: 'isotipo'; etiqueta?: string }
+const { class: cls, solo, etiqueta = 'ChickenRolla' } = Astro.props;
+const svg = (solo ? isotipo : logo).replace('<svg ', `<svg role="img" aria-label="${etiqueta}" `);
 ---
-<span class:list={['logo', cls]} set:html={logo} />
+<span class:list={['logo', cls]} set:html={svg} />
 
 <style>
-  .logo { display: block; color: var(--brand-sand); }
+  .logo { display: block; color: var(--ss-foreground); }
   .logo :global(svg) { width: 100%; height: auto; overflow: visible; }
 </style>
