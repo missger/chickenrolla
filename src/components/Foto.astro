@@ -1,0 +1,33 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+const fotos = import.meta.glob<{ default: ImageMetadata }>('../assets/fotos/*.jpg', { eager: true });
+
+interface Props {
+  id: string;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  prioridad?: boolean;
+  class?: string;
+}
+const { id, alt, sizes, widths = [320, 480, 640, 800, 960, 1280], prioridad = false, class: cls } = Astro.props;
+const src = fotos[`../assets/fotos/${id}.jpg`]?.default;
+if (!src) throw new Error(`Foto inexistente: ${id}`);
+const anchos = widths.filter((w) => w <= src.width);
+if (anchos.length === 0) anchos.push(src.width);
+---
+<Picture
+  src={src}
+  alt={alt}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  widths={anchos}
+  sizes={sizes}
+  quality={prioridad ? 60 : 50}
+  loading={prioridad ? 'eager' : 'lazy'}
+  fetchpriority={prioridad ? 'high' : 'auto'}
+  decoding={prioridad ? 'sync' : 'async'}
+  class={cls}
+/>

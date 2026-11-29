@@ -1,0 +1,28 @@
+# StyleSeed — Design Lock
+<!-- Selections persist here. This file cannot waive StyleSeed core invariants. -->
+- App domain: ecommerce
+- Surface: website
+- Surface adapter: product-ui
+- Page type: landing
+- Output grammar: commerce-conversion
+- Grammar path: built-in:engine/RULESETS.md
+- Grammar fallback: consumer-service
+- Reference confidence: n/a
+- Brand recipe: auto
+- Palette recipe: warm-clay-commerce
+- Key color: #E5A230
+- Palette character: vivid
+- Palette mode: dark
+- Palette harmony: tonal
+- Surface temperature: warm
+- Aesthetic profile: none
+- Skin: custom
+- Primary action: #E5A230
+- Font: Alfa Slab One (títulos, slab de rotisería como el wordmark) + Figtree (cuerpo, precios y botones)
+- Radius: soft
+- Elevation: dark=tonal ramp + brasa dorada detrás del pollo
+- Density: comfortable
+- Motion: Silk standard
+- Imagery/data role: fotos propias del negocio (Justo) recortadas sobre negro; precios literales de la carta
+- Signature move: "el pollo en la brasa": el cuarto de pollo dorado gira despacio con el scroll sobre una brasa que respira, y el papel a cuadros de la rotisería enmarca los pedidos
+- Locked: 2026-11-29

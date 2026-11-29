@@ -1,0 +1,39 @@
+---
+import Icono from './Icono.astro';
+---
+<p class="estado" data-estado>
+  <Icono nombre="reloj" tamano={18} />
+  <span data-estado-texto>Lun a vie 08:00–19:00 · Sáb 08:00–14:00</span>
+  <span class="ref">horario referencial</span>
+</p>
+
+<script>
+  import { estadoAbierto } from '../lib/horario';
+  import { horario, feriados } from '../data/negocio';
+
+  function pintar() {
+    const { abierto, texto } = estadoAbierto(new Date(), horario, feriados);
+    document.querySelectorAll<HTMLElement>('[data-estado]').forEach((el) => {
+      el.dataset.abierto = String(abierto);
+      const t = el.querySelector('[data-estado-texto]');
+      if (t) t.textContent = texto;
+    });
+  }
+  document.addEventListener('astro:page-load', pintar);
+</script>
+
+<style>
+  .estado {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+    min-height: 24px;
+    font-size: 0.875rem; font-weight: 500;
+    color: var(--ss-foreground);
+  }
+  .estado :global(svg) { color: var(--ss-muted-foreground); flex: none; }
+  .estado[data-abierto='true'] :global(svg) { color: var(--ss-success); }
+  .ref {
+    font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ss-muted-foreground);
+    border: 1px solid var(--ss-border); border-radius: 999px; padding: 2px var(--space-2);
+  }
+</style>

@@ -1,0 +1,20 @@
+{
+  "name": "ChickenRolla · Pollo asado y comida casera",
+  "short_name": "ChickenRolla",
+  "description": "Pide directo a ChickenRolla: pollo asado, papas fritas y comida casera en Antonio Varas 2280, Ñuñoa.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070301",
+  "theme_color": "#070301",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "La carta", "url": "carta", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pedido de oficina", "url": "oficina", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,18 @@
+---
+/* Kit app · botón "+" para sumar un ítem de la carta al pedido. Precio siempre de la carta literal. */
+interface Props { id: string; nombre: string; precio: number; class?: string }
+const { id, nombre, precio, class: cls } = Astro.props;
+---
+<button type="button" class:list={['agregar', cls]} data-agregar data-id={id} data-nombre={nombre} data-precio={precio} aria-label={`Agregar ${nombre} al pedido`}>
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+</button>
+<style>
+  .agregar {
+    flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--kit-accent, var(--ss-primary)); color: var(--kit-accent-fg, var(--ss-primary-foreground));
+  }
+  .agregar:active { transform: scale(0.92); }
+  .agregar.sumado { animation: sumado 420ms ease; }
+  @keyframes sumado { 50% { transform: scale(1.18); } }
+  @media (prefers-reduced-motion: reduce) { .agregar.sumado { animation: none; } }
+</style>
