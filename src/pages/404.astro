@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import KitChicken from '../components/kit/KitChicken.astro';
+import { ruta } from '../lib/ruta';
+---
+<Base title="Página no encontrada · ChickenRolla" description="Esta página no existe. Vuelve al inicio o revisa la carta." franja={false}>
+  <Encabezado />
+  <main id="contenido" class="contenedor nf">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="titulo">Este pollo <em>voló</em></h1>
+    <p class="muted">La página que buscas no existe. La carta sigue en su lugar.</p>
+    <p><a class="cta" href={ruta('/carta')}>Ver la carta</a></p>
+  </main>
+  <KitChicken actual="" />
+</Base>
+<style>
+  .nf { display: grid; gap: var(--space-4); padding-block: var(--space-10); justify-items: start; }
+  .cta { display: inline-grid; place-items: center; min-height: var(--tap-cta); padding-inline: var(--space-6); border-radius: var(--radius-control); background: var(--ss-primary); color: var(--ss-primary-foreground); font-weight: 800; text-decoration: none; }
+</style>

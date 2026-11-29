@@ -83,6 +83,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
   padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right));
 }
 
+/* ul[role=list] (0,1,1) le gana a .contenedor (0,1,0): repetir el padding */
+.contenedor[role="list"] { padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right)); }
+
 .muted { color: var(--ss-muted-foreground); }
 
 .sr-only {

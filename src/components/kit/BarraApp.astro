@@ -1,6 +1,6 @@
 ---
 /*
- * Kit app · barra inferior tipo app. Lleva arriba la franja "Propuesta de diseño – demo · por Gerlab"
+ * Kit app · barra inferior tipo app. Lleva arriba la franja "Propuesta de diseño – demo · por GerLabs"
  * (reemplaza a Franja.astro en las páginas que usan la barra).
  * Colores por variables con respaldo a los tokens de StyleSeed: --kit-bg, --kit-fg, --kit-muted, --kit-accent, --kit-accent-fg.
  */
@@ -25,7 +25,7 @@ const mitad = Math.ceil(items.length / 2);
       <li><a href={i.href} aria-current={actual === i.id ? 'page' : undefined}><Icono nombre={i.icono} tamano={22} /><span>{i.label}</span></a></li>
     ))}
   </ul>
-  {franja && <p class="franja-kit">Propuesta de diseño – demo · por Gerlab</p>}
+  {franja && <p class="franja-kit">Propuesta de diseño – demo · por GerLabs</p>}
 </nav>
 
 <script>

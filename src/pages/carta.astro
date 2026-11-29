@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Producto from '../components/Producto.astro';
+import Pie from '../components/Pie.astro';
+import KitChicken from '../components/kit/KitChicken.astro';
+import { carta } from '../data/carta';
+---
+<Base
+  title="Carta · ChickenRolla · Pollo asado, papas fritas y platos caseros"
+  description="La carta completa de ChickenRolla con precios: pollos y promos, papas fritas, ensaladas, platos preparados y postres. Arma tu pedido y envíalo por WhatsApp."
+  franja={false}
+>
+  <Encabezado />
+  <main id="contenido">
+    <header class="contenedor cabecera-carta">
+      <p class="eyebrow">La carta</p>
+      <h1 class="titulo">Todo lo que sale <em>de la cocina</em></h1>
+      <p class="muted">Toca + para armar tu pedido. Precios de la carta, se confirman por WhatsApp.</p>
+    </header>
+
+    <nav class="chips" aria-label="Categorías de la carta">
+      <ul role="list" class="contenedor">
+        {carta.map((c, i) => <li><a href={`#${c.id}`} data-chip={c.id} aria-current={i === 0 ? 'true' : undefined}>{c.nombre}</a></li>)}
+      </ul>
+    </nav>
+
+    {carta.map((c, i) => (
+      <section class:list={['contenedor', 'categoria', { diferida: i > 0 }]} id={c.id} aria-labelledby={`t-${c.id}`}>
+        <h2 id={`t-${c.id}`} class="titulo">{c.nombre}</h2>
+        <ul role="list" class="grilla">
+          {c.items.map((it) => <li><Producto item={it} /></li>)}
+        </ul>
+      </section>
+    ))}
+  </main>
+  <Pie />
+  <KitChicken actual="carta" />
+</Base>
+
+<script>
+  // Marca en los chips la categoría que está bajo la barra (la última cuyo inicio ya pasó la línea de 140 px).
+  // Con scroll y no IntersectionObserver: las secciones .diferida (content-visibility) dan intersecciones falsas al cargar.
+  let quitar: (() => void) | undefined;
+  function iniciar() {
+    quitar?.();
+    const chips = [...document.querySelectorAll<HTMLAnchorElement>('[data-chip]')];
+    const secciones = [...document.querySelectorAll<HTMLElement>('.categoria')];
+    if (!chips.length) return;
+    let actual = '';
+    let pendiente = false;
+    const marcar = () => {
+      pendiente = false;
+      let id = secciones[0].id;
+      for (const s of secciones) if (s.getBoundingClientRect().top <= 140) id = s.id;
+      if (id === actual) return;
+      actual = id;
+      for (const a of chips) {
+        const es = a.dataset.chip === id;
+        a.toggleAttribute('aria-current', es);
+        if (es) a.setAttribute('aria-current', 'true');
+        if (es) a.parentElement!.parentElement!.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' });
+      }
+    };
+    const alScroll = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(marcar); } };
+    addEventListener('scroll', alScroll, { passive: true });
+    quitar = () => removeEventListener('scroll', alScroll);
+    marcar();
+  }
+  document.addEventListener('astro:page-load', iniciar);
+  document.addEventListener('astro:before-swap', () => quitar?.());
+</script>
+
+<style>
+  .cabecera-carta { display: grid; gap: var(--space-3); padding-block: var(--space-7) var(--space-5); }
+  h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.75rem); }
+  .chips { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--ss-background) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--ss-border); }
+  .chips ul { display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-2); scrollbar-width: none; }
+  .chips a {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4); white-space: nowrap;
+    border-radius: var(--radius-pill); border: 1px solid var(--ss-border); color: var(--ss-foreground); text-decoration: none; font-weight: 700; font-size: 0.875rem;
+  }
+  .chips a[aria-current='true'] { background: var(--ss-primary); border-color: var(--ss-primary); color: var(--ss-primary-foreground); }
+  .categoria { padding-block: var(--space-8) 0; scroll-margin-top: 72px; }
+  .categoria h2 { font-size: 2rem; margin-bottom: var(--space-5); }
+  .grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (min-width: 720px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); } }
+  @media (min-width: 1100px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); } }
+  main { padding-bottom: var(--space-9); }
+</style>

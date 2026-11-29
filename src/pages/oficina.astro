@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Producto from '../components/Producto.astro';
+import Olla from '../components/Olla.astro';
+import Pie from '../components/Pie.astro';
+import KitChicken from '../components/kit/KitChicken.astro';
+import { itemPorId } from '../data/carta';
+const almuerzos = ['promocion-individual-pechuga', 'promocion-individual-trutro', 'ensalada-chickenrolla', 'bowl-mix', 'gohan-de-pollo', 'gratin-de-zapallo-italiano-y-pollo', 'lasana-bolonesa', 'tres-leches'].map((id) => itemPorId(id)!);
+const pasos = [
+  { n: '1', t: 'Escribe tu nombre', d: 'Así cada plato queda marcado con quién lo pidió.' },
+  { n: '2', t: 'Agrega lo tuyo', d: 'Pasa el teléfono al resto: cada uno cambia el nombre y suma lo suyo.' },
+  { n: '3', t: 'Uno lo envía', d: 'El pedido llega ordenado por persona, con la hora de retiro.' },
+];
+---
+<Base
+  title="Almuerzo para la oficina · ChickenRolla · Ñuñoa y Providencia"
+  description="Arma el pedido de toda la oficina en un solo mensaje: cada uno agrega lo suyo con su nombre y retiran a la hora que elijan en Antonio Varas 2280."
+  franja={false}
+>
+  <Encabezado />
+  <main id="contenido">
+    <section class="contenedor intro" aria-labelledby="oficina-titulo">
+      <p class="eyebrow">Almuerzo para la oficina</p>
+      <h1 id="oficina-titulo" class="titulo">Un solo pedido, <em>cada uno lo suyo</em></h1>
+      <p class="muted">Para los equipos de Ñuñoa y Providencia: pide antes de las 12:00 y retira a la hora que quieran.</p>
+
+      <form class="quien" data-quien onsubmit="return false">
+        <label for="quien-nombre">¿Quién está pidiendo ahora?</label>
+        <div class="fila">
+          <input id="quien-nombre" type="text" maxlength="30" autocomplete="given-name" placeholder="Ej.: Ana" data-quien-input />
+          <span class="activo" data-quien-activo aria-live="polite"></span>
+        </div>
+      </form>
+
+      <ol role="list" class="pasos">
+        {pasos.map((p) => <li><b class="n" aria-hidden="true">{p.n}</b><div><h2>{p.t}</h2><p class="muted">{p.d}</p></div></li>)}
+      </ol>
+      <p class="pluxee">¿Pagan con tarjeta de alimentación (Pluxee, Edenred)? <span class="pendiente">[PENDIENTE: confirmar con el dueño]</span></p>
+    </section>
+
+    <Olla />
+
+    <section class="contenedor seccion" aria-labelledby="almuerzos-titulo">
+      <header class="cabecera">
+        <p class="eyebrow">Para el almuerzo</p>
+        <h2 id="almuerzos-titulo" class="titulo">Individuales <em>y livianos</em></h2>
+      </header>
+      <ul role="list" class="grilla">
+        {almuerzos.map((it) => <li><Producto item={it} /></li>)}
+      </ul>
+    </section>
+  </main>
+  <Pie />
+  <KitChicken actual="oficina" />
+</Base>
+
+<script>
+  const PARA = 'cr-para';
+  const leer = () => { try { return sessionStorage.getItem(PARA) ?? ''; } catch { return ''; } };
+  function pintar() {
+    const input = document.querySelector<HTMLInputElement>('[data-quien-input]'); if (!input) return;
+    const v = leer();
+    if (document.activeElement !== input) input.value = v;
+    document.querySelector('[data-quien-activo]')!.textContent = v ? `Los + se anotan para ${v}` : '';
+  }
+  function iniciar() {
+    const input = document.querySelector<HTMLInputElement>('[data-quien-input]'); if (!input) return;
+    input.addEventListener('input', () => { try { sessionStorage.setItem(PARA, input.value.trim()); } catch { /* modo privado */ } pintar(); });
+    pintar();
+  }
+  document.addEventListener('astro:page-load', iniciar);
+  document.addEventListener('cr:para', pintar);
+</script>
+
+<style>
+  .intro { display: grid; gap: var(--space-5); padding-block: var(--space-7) var(--space-8); }
+  h1 { font-size: clamp(2rem, 1.3rem + 3vw, 3.75rem); max-width: 16ch; }
+  .intro > .muted { font-size: 1.125rem; max-width: 50ch; }
+  .quien { display: grid; gap: var(--space-2); padding: var(--space-5); border-radius: var(--radius-card); background: var(--ss-surface); border: 1px solid var(--ss-primary); max-width: 560px; }
+  .quien label { font-weight: 800; font-size: 1.125rem; }
+  .fila { display: grid; gap: var(--space-2); }
+  input { font: inherit; font-size: 1rem; color: var(--ss-foreground); background: color-mix(in srgb, var(--ss-foreground) 6%, transparent); border: 1px solid var(--ss-border); border-radius: var(--radius-control); padding: 10px; min-height: var(--tap); }
+  .activo { color: var(--ss-primary); font-weight: 700; font-size: 0.875rem; min-height: 1.4em; }
+  .pasos { display: grid; gap: var(--space-4); }
+  @media (min-width: 900px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
+  .pasos li { display: flex; gap: var(--space-3); align-items: start; }
+  .n { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ss-primary); color: var(--ss-primary-foreground); font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; }
+  .pasos h2 { font-size: 1.125rem; font-weight: 800; }
+  .pluxee { font-size: 0.875rem; }
+  .grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (min-width: 960px) { .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); } }
+</style>
