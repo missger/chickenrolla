@@ -1,7 +1,8 @@
 ---
 /*
- * Kit app · hoja "Tu pedido". Escucha los [data-agregar] de cualquier página, guarda el pedido en localStorage
- * y lo envía por WhatsApp con el mensaje armado. Sin celular conocido: "Muéstralo en caja" + copiar.
+ * Kit app · hoja "Tu pedido" (ChickenRolla). Escucha los [data-agregar] de cualquier página, guarda el pedido en
+ * localStorage y lo envía por WhatsApp con: líneas (agrupadas por persona si es pedido grupal), retiro o delivery
+ * por cuenta propia, hora (horasRetiro en hora de Santiago) y nota.
  */
 import { numeroWhatsApp } from '../../lib/pedido';
 interface Props { local: string; whatsapp?: string | null; clave: string }
@@ -9,22 +10,41 @@ const { local, whatsapp, clave } = Astro.props;
 const numero = numeroWhatsApp(whatsapp);
 ---
 <dialog class="hoja-pedido" data-pedido data-local={local} data-numero={numero ?? ''} data-clave={clave} aria-labelledby="pedido-titulo">
+  <div class="borde cuadros" aria-hidden="true"></div>
   <div class="hoja">
+    <p class="barrio">Pidiendo directo, el 100% se queda en el barrio</p>
     <header>
       <h2 id="pedido-titulo">Tu pedido</h2>
       <button type="button" class="cerrar" data-cerrar-pedido aria-label="Cerrar pedido">✕</button>
     </header>
-    <p class="vacio" data-pedido-vacio>Toca <b>+</b> en la carta para agregar productos.</p>
+
+    <label class="campo para">¿Para quién? <span class="muted">(opcional, para pedidos de oficina)</span>
+      <input type="text" maxlength="30" autocomplete="given-name" placeholder="Tu nombre" data-pedido-para />
+    </label>
+
+    <p class="vacio" data-pedido-vacio>Toca <b>+</b> en un plato para agregarlo.</p>
     <ul role="list" class="lineas" data-pedido-lineas></ul>
-    <label class="nota" data-pedido-con-items hidden>Nota para el local (opcional)
-      <textarea id="pedido-nota" rows="2" maxlength="200" data-pedido-nota placeholder="Ej.: sin cebolla, retiro a las 20:00"></textarea>
+
+    <fieldset class="entrega" data-pedido-con-items hidden>
+      <legend>¿Cómo lo recibes?</legend>
+      <div class="opciones">
+        <label><input type="radio" name="modo" value="retiro" checked data-pedido-modo /> <span>Retiro en el local</span></label>
+        <label><input type="radio" name="modo" value="delivery" data-pedido-modo /> <span>Delivery por mi cuenta</span></label>
+      </div>
+      <label class="campo">Hora <span class="muted" data-pedido-dia></span>
+        <select data-pedido-hora></select>
+      </label>
+    </fieldset>
+
+    <label class="campo" data-pedido-con-items hidden>Nota para el local (opcional)
+      <textarea rows="2" maxlength="200" data-pedido-nota placeholder="Ej.: papas bien doradas, sin cubiertos"></textarea>
     </label>
     <p class="total" data-pedido-con-items hidden>Total referencial <b data-pedido-total>$ 0</b></p>
-    <p class="aviso" data-pedido-con-items hidden>{numero ? 'Precios de la carta; el local confirma el total y el tiempo de entrega.' : 'Precios de la carta; se paga y se confirma en caja.'}</p>
+    <p class="aviso" data-pedido-con-items hidden>Precios de la carta; ChickenRolla confirma el total y la hora por WhatsApp.</p>
     <div class="acciones" data-pedido-con-items hidden>
       {numero
         ? <a class="enviar" data-pedido-enviar href="#" target="_blank" rel="noopener">Enviar pedido por WhatsApp<span class="sr-only"> (se abre WhatsApp)</span></a>
-        : <p class="caja">Muestra este pedido en caja o cópialo.</p>}
+        : <p class="aviso">Muestra este pedido en caja o cópialo.</p>}
       <button type="button" class="copiar" data-pedido-copiar>Copiar pedido</button>
       <button type="button" class="vaciar" data-pedido-vaciar>Vaciar</button>
     </div>
@@ -33,13 +53,34 @@ const numero = numeroWhatsApp(whatsapp);
 <p class="toast-pedido" role="status" aria-live="polite" data-pedido-toast></p>
 
 <script>
-  import { agregar, quitar, total, cantidad, mensaje, enlaceWhatsApp, type Linea } from '../../lib/pedido';
+  import { agregar, quitar, total, cantidad, mensaje, enlaceWhatsApp, limpiar, horasRetiro, type Linea, type Entrega } from '../../lib/pedido';
   import { formatoPrecio } from '../../lib/precio';
+  import { negocio } from '../../data/negocio';
 
   const dlg = () => document.querySelector<HTMLDialogElement>('[data-pedido]');
   const clave = () => 'pedido:' + (dlg()?.dataset.clave ?? 'demo');
-  function leer(): Linea[] { try { return JSON.parse(localStorage.getItem(clave()) || '[]'); } catch { return []; } }
+  function leer(): Linea[] { try { return limpiar(JSON.parse(localStorage.getItem(clave()) || '[]')); } catch { return []; } }
   function guardar(l: Linea[]) { try { localStorage.setItem(clave(), JSON.stringify(l)); } catch { /* modo privado */ } }
+  const PARA = 'cr-para';
+  function para(): string { try { return sessionStorage.getItem(PARA) ?? ''; } catch { return ''; } }
+  function fijarPara(v: string) { try { sessionStorage.setItem(PARA, v.trim()); } catch { /* modo privado */ } }
+
+  function entrega(d: HTMLDialogElement): Entrega | undefined {
+    const modo = d.querySelector<HTMLInputElement>('[data-pedido-modo]:checked')?.value as Entrega['modo'] | undefined;
+    const sel = d.querySelector<HTMLSelectElement>('[data-pedido-hora]');
+    if (!modo || !sel?.value) return undefined;
+    const dia = d.querySelector('[data-pedido-dia]')?.textContent?.replace(/[()]/g, '').trim();
+    return { modo, hora: sel.value === 'lo antes posible' || dia === 'hoy' ? sel.value : `${dia} ${sel.value}` };
+  }
+
+  function horas(d: HTMLDialogElement) {
+    const sel = d.querySelector<HTMLSelectElement>('[data-pedido-hora]')!;
+    const previa = sel.value;
+    const r = horasRetiro(new Date(), negocio.horario, negocio.feriados);
+    d.querySelector('[data-pedido-dia]')!.textContent = r.dia ? `(${r.dia})` : '';
+    sel.replaceChildren(...r.horas.map((h) => new Option(h, h)));
+    if (r.horas.includes(previa)) sel.value = previa;
+  }
 
   function pintar() {
     const d = dlg(); if (!d) return;
@@ -50,17 +91,20 @@ const numero = numeroWhatsApp(whatsapp);
     const ul = d.querySelector<HTMLElement>('[data-pedido-lineas]')!;
     ul.replaceChildren(...l.map((x) => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="n"></span><span class="ctrl"><button type="button" data-menos aria-label="Quitar uno">−</button><b></b><button type="button" data-mas aria-label="Agregar uno">+</button></span><span class="p"></span>`;
-      li.querySelector('.n')!.textContent = x.nombre;
+      li.innerHTML = `<span class="n"></span><span class="ctrl"><button type="button" data-menos>−</button><b></b><button type="button" data-mas>+</button></span><span class="p"></span>`;
+      li.querySelector('.n')!.textContent = x.para ? `${x.para} · ${x.nombre}` : x.nombre;
       li.querySelector('b')!.textContent = String(x.cant);
       li.querySelector('.p')!.textContent = formatoPrecio(x.precio * x.cant);
+      li.querySelector('[data-menos]')!.setAttribute('aria-label', `Quitar uno de ${x.nombre}`);
+      li.querySelector('[data-mas]')!.setAttribute('aria-label', `Agregar uno de ${x.nombre}`);
       li.dataset.id = x.id;
+      if (x.para) li.dataset.para = x.para;
       return li;
     }));
     d.querySelector('[data-pedido-total]')!.textContent = formatoPrecio(total(l));
     const enviar = d.querySelector<HTMLAnchorElement>('[data-pedido-enviar]');
     const nota = d.querySelector<HTMLTextAreaElement>('[data-pedido-nota]')?.value;
-    if (enviar && d.dataset.numero) enviar.href = enlaceWhatsApp(d.dataset.numero, mensaje(l, d.dataset.local!, nota));
+    if (enviar && d.dataset.numero) enviar.href = enlaceWhatsApp(d.dataset.numero, mensaje(l, d.dataset.local!, { entrega: entrega(d), nota }));
   }
 
   let tt: ReturnType<typeof setTimeout>;
@@ -69,27 +113,39 @@ const numero = numeroWhatsApp(whatsapp);
     el.textContent = t; el.classList.add('visible'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('visible'), 1800);
   }
 
+  function abrir() {
+    const d = dlg(); if (!d) return;
+    d.querySelector<HTMLInputElement>('[data-pedido-para]')!.value = para();
+    horas(d); pintar(); d.showModal();
+  }
+
   document.addEventListener('click', async (e) => {
     const t = e.target as HTMLElement;
     const add = t.closest<HTMLElement>('[data-agregar]');
     if (add) {
       const p = { id: add.dataset.id!, nombre: add.dataset.nombre!, precio: Number(add.dataset.precio) };
-      guardar(agregar(leer(), p)); pintar(); avisar(`Agregado: ${p.nombre}`);
+      guardar(agregar(leer(), p, para())); pintar(); avisar(`Agregado: ${p.nombre}`);
       add.classList.remove('sumado'); void add.offsetWidth; add.classList.add('sumado');
       return;
     }
-    if (t.closest('[data-abrir-pedido]')) { pintar(); dlg()?.showModal(); return; }
+    if (t.closest('[data-abrir-pedido]')) { abrir(); return; }
     if (t.closest('[data-cerrar-pedido]')) { dlg()?.close(); return; }
     const li = t.closest<HTMLElement>('[data-pedido-lineas] li');
-    if (li && t.closest('[data-mas]')) { const x = leer().find((y) => y.id === li.dataset.id)!; guardar(agregar(leer(), x)); pintar(); return; }
-    if (li && t.closest('[data-menos]')) { guardar(quitar(leer(), li.dataset.id!)); pintar(); return; }
+    if (li && t.closest('[data-mas]')) { const x = leer().find((y) => y.id === li.dataset.id && (y.para ?? '') === (li.dataset.para ?? '')); if (x) guardar(agregar(leer(), x, x.para)); pintar(); return; }
+    if (li && t.closest('[data-menos]')) { guardar(quitar(leer(), li.dataset.id!, li.dataset.para)); pintar(); return; }
     if (t.closest('[data-pedido-vaciar]')) { guardar([]); pintar(); return; }
     if (t.closest('[data-pedido-copiar]')) {
-      const d = dlg()!; const txt = mensaje(leer(), d.dataset.local!, d.querySelector<HTMLTextAreaElement>('[data-pedido-nota]')?.value);
+      const d = dlg()!;
+      const txt = mensaje(leer(), d.dataset.local!, { entrega: entrega(d), nota: d.querySelector<HTMLTextAreaElement>('[data-pedido-nota]')?.value });
       try { await navigator.clipboard.writeText(txt); avisar('Pedido copiado'); } catch { avisar('No se pudo copiar'); }
     }
   });
-  document.addEventListener('input', (e) => { if ((e.target as HTMLElement).matches('[data-pedido-nota]')) pintar(); });
+  document.addEventListener('input', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.matches('[data-pedido-para]')) { fijarPara((t as HTMLInputElement).value); document.dispatchEvent(new CustomEvent('cr:para')); }
+    if (t.closest('[data-pedido]')) pintar();
+  });
+  document.addEventListener('change', (e) => { if ((e.target as HTMLElement).closest('[data-pedido]')) pintar(); });
   document.addEventListener('click', (e) => { const d = dlg(); if (d?.open && e.target === d) d.close(); }); // clic fuera
   document.addEventListener('astro:page-load', pintar);
 </script>
@@ -98,31 +154,43 @@ const numero = numeroWhatsApp(whatsapp);
   .hoja-pedido {
     --_bg: var(--kit-bg, var(--ss-surface)); --_fg: var(--kit-fg, var(--ss-foreground));
     --_muted: var(--kit-muted, var(--ss-muted-foreground)); --_ac: var(--kit-accent, var(--ss-primary)); --_acfg: var(--kit-accent-fg, var(--ss-primary-foreground));
-    margin: auto auto 0; width: 100%; max-width: min(560px, 100%); max-height: 86svh; padding: 0; border: 0;
-    border-radius: 20px 20px 0 0; background: var(--_bg); color: var(--_fg);
+    margin: auto auto 0; width: 100%; max-width: min(560px, 100%); max-height: 90svh; padding: 0; border: 0;
+    border-radius: 12px 12px 0 0; background: var(--_bg); color: var(--_fg);
   }
-  .hoja-pedido::backdrop { background: rgb(0 0 0 / 0.55); }
-  .hoja { display: grid; gap: var(--space-3, 12px); padding: var(--space-5, 24px) max(var(--space-5, 24px), env(safe-area-inset-left)) calc(var(--space-5, 24px) + env(safe-area-inset-bottom)); }
+  .borde { height: 8px; background-size: 8px 8px; }
+  .hoja-pedido::backdrop { background: rgb(0 0 0 / 0.6); }
+  .hoja { display: grid; gap: var(--space-3); padding: var(--space-4) max(var(--space-5), env(safe-area-inset-left)) calc(var(--space-5) + env(safe-area-inset-bottom)); }
+  .barrio { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); background: color-mix(in srgb, var(--_ac) 16%, transparent); color: var(--_ac); font-weight: 800; font-size: 0.875rem; text-align: center; }
   header { display: flex; justify-content: space-between; align-items: center; }
-  h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; }
-  .cerrar { width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--_fg) 10%, transparent); color: inherit; font-size: 1.1rem; cursor: pointer; }
-  .vacio, .aviso, .caja { color: var(--_muted); font-size: 0.9375rem; margin: 0; }
-  .aviso { font-size: 0.8125rem; }
-  .lineas { display: grid; gap: var(--space-2, 8px); margin: 0; padding: 0; list-style: none; max-height: 38svh; overflow: auto; }
-  .lineas :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3, 12px); align-items: center; padding-bottom: var(--space-2, 8px); border-bottom: 1px dashed color-mix(in srgb, var(--_fg) 20%, transparent); }
+  h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 2rem; }
+  .cerrar { width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--_fg) 10%, transparent); color: inherit; font-size: 1.125rem; cursor: pointer; }
+  .vacio, .aviso { color: var(--_muted); font-size: 0.875rem; margin: 0; }
+  .lineas { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; max-height: 30svh; overflow: auto; }
+  .lineas :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); align-items: center; padding-bottom: var(--space-2); border-bottom: 1px dashed color-mix(in srgb, var(--_fg) 20%, transparent); }
   .lineas :global(.n) { font-weight: 600; }
   .lineas :global(.p) { grid-column: 2; grid-row: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .lineas :global(.ctrl) { display: inline-flex; align-items: center; gap: var(--space-2, 8px); }
+  .lineas :global(.ctrl) { display: inline-flex; align-items: center; gap: var(--space-2); }
   .lineas :global(.ctrl button) { width: 44px; height: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--_fg) 30%, transparent); background: transparent; color: inherit; font-size: 1.25rem; cursor: pointer; }
-  .nota { display: grid; gap: 4px; font-size: 0.875rem; color: var(--_muted); }
-  textarea { font: inherit; color: var(--_fg); background: color-mix(in srgb, var(--_fg) 6%, transparent); border: 1px solid color-mix(in srgb, var(--_fg) 25%, transparent); border-radius: 10px; padding: 10px; }
+  .campo { display: grid; gap: 4px; font-size: 0.875rem; color: var(--_fg); font-weight: 600; }
+  .campo .muted { font-weight: 400; }
+  input[type='text'], select, textarea {
+    font: inherit; font-size: 1rem; color: var(--_fg); background: color-mix(in srgb, var(--_fg) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--_fg) 25%, transparent); border-radius: var(--radius-control); padding: 10px; min-height: var(--tap);
+  }
+  select option { background: var(--_bg); color: var(--_fg); }
+  .entrega { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--space-2); font-weight: 800; }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+  .opciones label { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); border: 1px solid color-mix(in srgb, var(--_fg) 25%, transparent); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  .opciones label:has(input:checked) { border-color: var(--_ac); background: color-mix(in srgb, var(--_ac) 12%, transparent); }
+  .opciones input { accent-color: var(--_ac); width: 18px; height: 18px; margin: 0; }
   .total { display: flex; justify-content: space-between; margin: 0; font-size: 1.125rem; }
   .total b { font-variant-numeric: tabular-nums; }
-  .acciones { display: grid; gap: var(--space-2, 8px); }
-  .enviar, .copiar, .vaciar { display: grid; place-items: center; min-height: 48px; border-radius: 12px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .acciones { display: grid; gap: var(--space-2); }
+  .enviar, .copiar, .vaciar { display: grid; place-items: center; min-height: var(--tap-cta); border-radius: var(--radius-control); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
   .enviar { background: var(--_ac); color: var(--_acfg); }
   .copiar { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--_fg) 30%, transparent); }
-  .vaciar { background: transparent; color: var(--_muted); border: 0; min-height: 44px; }
+  .vaciar { background: transparent; color: var(--_muted); border: 0; min-height: var(--tap); }
   .toast-pedido {
     position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 70; margin: 0; transform: translate(-50%, 12px);
     padding: 8px 16px; border-radius: 999px; background: var(--kit-fg, var(--ss-foreground)); color: var(--kit-bg, var(--ss-surface));

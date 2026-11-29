@@ -1,0 +1,74 @@
+---
+/* Portada · "El pollo en la brasa": el cuarto de pollo (foto propia, recortada) sobre una brasa que respira,
+   con vapor que sube; al hacer scroll gira 25° como en el asador (motion.css). Sin JS para la animación. */
+import Foto from './Foto.astro';
+import Logo from './Logo.astro';
+import EstadoAbierto from './EstadoAbierto.astro';
+import EstadoPollo from './EstadoPollo.astro';
+import { ruta } from '../lib/ruta';
+---
+<section class="hero" aria-labelledby="hero-titulo">
+  <div class="contenedor hero-grid">
+    <div class="hero-texto">
+      <Logo class="hero-logo" />
+      <h1 id="hero-titulo" class="titulo">Pollo asado, papas fritas y <em>comida casera</em> de barrio</h1>
+      <p class="bajada">Arma tu pedido acá, mándalo por WhatsApp y retíralo en Antonio Varas 2280. Sin apps de por medio: lo que pagas queda en el barrio.</p>
+      <div class="ctas">
+        <button type="button" class="cta cta--primario" data-abrir-pedido aria-haspopup="dialog">Armar mi pedido</button>
+        <a class="cta cta--secundario" href={ruta('/carta')}>Ver la carta</a>
+      </div>
+      <div class="estados">
+        <EstadoAbierto />
+        <EstadoPollo />
+      </div>
+    </div>
+
+    <div class="hero-escena" aria-hidden="true">
+      <div class="brasa"></div>
+      <svg class="vapor" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <path d="M30 76c-8-12 8-18 0-30s6-20 0-30" />
+        <path d="M60 76c-8-12 8-18 0-30s6-20 0-30" />
+        <path d="M90 76c-8-12 8-18 0-30s6-20 0-30" />
+      </svg>
+      <div class="hero-pollo">
+        <Foto id="pollo-recorte" alt="" sizes="(min-width: 960px) 520px, 86vw" widths={[320, 480, 640, 800, 1040]} prioridad />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; overflow: clip; padding-block: var(--space-6) var(--space-9); }
+  .hero-grid { display: grid; gap: var(--space-6); align-items: center; }
+  .hero-texto { display: grid; gap: var(--space-5); justify-items: start; position: relative; z-index: 1; }
+  :global(.hero-logo) { width: min(260px, 70vw); }
+  h1 { font-size: clamp(2rem, 1.1rem + 4.2vw, 3.75rem); max-width: 14ch; }
+  .bajada { font-size: 1.125rem; color: var(--ss-muted-foreground); max-width: 44ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cta {
+    display: inline-grid; place-items: center; min-height: var(--tap-cta); padding-inline: var(--space-6);
+    border-radius: var(--radius-control); font: inherit; font-size: 1.125rem; font-weight: 800; text-decoration: none; cursor: pointer;
+  }
+  .cta--primario { border: 0; background: var(--ss-primary); color: var(--ss-primary-foreground); }
+  .cta--secundario { border: 1.5px solid color-mix(in srgb, var(--ss-foreground) 35%, transparent); color: var(--ss-foreground); background: transparent; }
+  .cta:active { transform: scale(0.97); }
+  .estados { display: grid; gap: var(--space-2); }
+
+  .hero-escena { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 0.8; width: min(100%, 560px); justify-self: center; }
+  .brasa {
+    position: absolute; inset: 18% 0 -6%; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--brasa), color-mix(in srgb, var(--brasa) 55%, transparent) 38%, color-mix(in srgb, var(--ss-accent) 18%, transparent) 65%, transparent);
+    opacity: 0.85;
+  }
+  .vapor { position: absolute; top: 0; width: 34%; color: color-mix(in srgb, var(--ss-foreground) 55%, transparent); }
+  .hero-pollo { position: relative; width: 92%; transform-origin: 50% 60%; }
+  .hero-pollo :global(img) { width: 100%; height: auto; filter: drop-shadow(0 24px 32px rgb(0 0 0 / 0.55)); }
+
+  @media (max-width: 959px) {
+    .hero-escena { order: -1; margin-bottom: calc(-1 * var(--space-6)); width: min(100%, 420px); }
+  }
+  @media (min-width: 960px) {
+    .hero { padding-block: var(--space-9) var(--space-10); }
+    .hero-grid { grid-template-columns: 1.05fr 1fr; }
+  }
+</style>

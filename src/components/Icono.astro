@@ -1,6 +1,6 @@
 ---
 /* Familia única de íconos: trazo 1.75, esquinas redondeadas, 24×24. */
-export type NombreIcono = 'mapa' | 'mensaje' | 'instagram' | 'carta' | 'flecha' | 'reloj' | 'telefono' | 'huella' | 'calendario' | 'inicio' | 'bolsa' | 'estrella' | 'tijera';
+export type NombreIcono = 'mapa' | 'mensaje' | 'instagram' | 'carta' | 'flecha' | 'reloj' | 'telefono' | 'huella' | 'calendario' | 'inicio' | 'bolsa' | 'estrella' | 'tijera' | 'olla' | 'maletin';
 interface Props { nombre: NombreIcono; tamano?: number }
 const { nombre, tamano = 20 } = Astro.props;
 const trazos: Record<NombreIcono, string> = {
@@ -15,6 +15,8 @@ const trazos: Record<NombreIcono, string> = {
   bolsa: '<path d="M5 8h14l-1 12.5H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
   estrella: '<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
   tijera: '<circle cx="6.5" cy="7" r="2.5"/><circle cx="6.5" cy="17" r="2.5"/><path d="M8.6 8.4 19 17M8.6 15.6 19 7"/>',
+  olla: '<path d="M4 10.5h16v3.5a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2.5 10.5h19M9 7c0-1.2 1-1.5 1-2.5M13 7c0-1.2 1-1.5 1-2.5"/>',
+  maletin: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/>',
   calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   huella: '<circle cx="7" cy="10" r="1.8"/><circle cx="11" cy="6.5" r="1.8"/><circle cx="15.5" cy="7.5" r="1.8"/><circle cx="18" cy="12" r="1.6"/><path d="M8.5 17.5c0-2.6 1.8-5 4-5s4 2.4 4 5c0 1.6-1.3 2.5-2.6 2.1l-1.4-.4-1.4.4c-1.3.4-2.6-.5-2.6-2.1Z"/>',
 };

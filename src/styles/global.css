@@ -7,6 +7,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* hidden siempre gana a los display de componentes (grid/flex) */
+[hidden] { display: none !important; }
+
 html {
   background: var(--ss-background);
   color: var(--ss-foreground);
@@ -33,30 +36,44 @@ a { color: inherit; text-underline-offset: 0.2em; }
   border-radius: 4px;
 }
 
-/* Títulos al estilo de la carta: mayúsculas con barra "|" */
-.titulo-carta {
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+/* Títulos slab de rotisería (como el wordmark y las piezas de IG). Escala D-002: 24/32/44/60. */
+.titulo {
+  font-family: var(--font-display);
+  font-weight: 400;
   line-height: 1.05;
-  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3.25rem);
+  letter-spacing: 0.005em;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 2.75rem);
+  text-wrap: balance;
 }
-.titulo-carta::before { content: "|"; color: var(--ss-primary); margin-right: 0.08em; font-weight: 500; }
+.titulo em { font-style: normal; color: var(--ss-primary); }
 
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ss-primary);
+  color: var(--ss-accent);
 }
 
-.cita {
-  font-family: var(--font-quote);
-  font-style: italic;
-  font-weight: 400;
-  color: var(--brand-sand);
-  line-height: 1.1;
+.seccion { padding-block: var(--space-10); }
+.seccion + .seccion { padding-top: 0; }
+.cabecera { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); max-width: var(--measure); }
+.cabecera p { color: var(--ss-muted-foreground); font-size: 1.125rem; }
+
+/* Bajo el pliegue: no compite con el LCP */
+.diferida { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+
+/* Papel a cuadros de los conos de papas (sin imagen) */
+.cuadros {
+  background-image: conic-gradient(var(--papel) 25%, var(--ss-background) 0 50%, var(--papel) 0 75%, var(--ss-background) 0);
+  background-size: 16px 16px;
+}
+
+/* Etiqueta [PENDIENTE] visible para el dueño */
+.pendiente {
+  display: inline-block; padding: 2px 8px; border-radius: var(--radius-pill);
+  border: 1px dashed var(--ss-warning); color: var(--ss-warning);
+  font-size: 0.875rem; font-weight: 600;
 }
 
 .contenedor {

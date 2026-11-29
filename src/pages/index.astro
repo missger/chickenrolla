@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import DirectoVsApp from '../components/DirectoVsApp.astro';
+import Olla from '../components/Olla.astro';
+import Promos from '../components/Promos.astro';
+import Resenas from '../components/Resenas.astro';
+import Retiro from '../components/Retiro.astro';
+import Pie from '../components/Pie.astro';
+import KitChicken from '../components/kit/KitChicken.astro';
+import { negocio } from '../data/negocio';
+import { ruta } from '../lib/ruta';
+
+const dias = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: negocio.nombre,
+  description: negocio.claim,
+  servesCuisine: ['Pollo asado', 'Comida casera chilena'],
+  priceRange: '$5.000–10.000',
+  telephone: '+56931389599',
+  address: { '@type': 'PostalAddress', streetAddress: 'Antonio Varas 2280, Local D', addressLocality: 'Ñuñoa', addressRegion: 'Región Metropolitana', addressCountry: 'CL' },
+  geo: { '@type': 'GeoCoordinates', latitude: -33.4480079, longitude: -70.6103863 },
+  openingHoursSpecification: Object.entries(negocio.horario).filter(([, h]) => h).map(([d, h]) => ({
+    '@type': 'OpeningHoursSpecification', dayOfWeek: dias[Number(d)], opens: h![0], closes: h![1],
+  })),
+  hasMenu: new URL(ruta('/carta'), Astro.site).href,
+  sameAs: [negocio.instagramUrl, negocio.uberUrl],
+};
+---
+<Base
+  title="ChickenRolla · Pollo asado y comida casera en Ñuñoa · Pide directo"
+  description="Pollo asado, papas fritas y comida casera de barrio en Antonio Varas 2280, Ñuñoa. Arma tu pedido, mándalo por WhatsApp y retíralo sin cargos de app."
+  franja={false}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <main id="contenido">
+    <Hero />
+    <DirectoVsApp />
+    <Olla />
+    <Promos />
+    <Resenas />
+    <Retiro />
+  </main>
+  <Pie />
+  <KitChicken actual="inicio" />
+</Base>

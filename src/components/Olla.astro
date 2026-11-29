@@ -1,0 +1,72 @@
+---
+/* "Hoy en la olla": pizarra del menú del día. Se renderizan los 6 días; el script muestra el que toca
+   (ollaDelDia en hora de Santiago). Platos sin precio: [PENDIENTE precio] y sin "+". */
+import { olla } from '../data/olla';
+import { ollaDelDia } from '../lib/olla';
+import { negocio } from '../data/negocio';
+import { formatoPrecio } from '../lib/precio';
+import BotonAgregar from './kit/BotonAgregar.astro';
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const inicial = ollaDelDia(new Date(), olla, negocio.horario, negocio.feriados);
+---
+<section class="seccion diferida" id="olla" aria-labelledby="olla-titulo">
+  <div class="contenedor">
+    <div class="pizarra" data-reveal>
+      <header>
+        <p class="eyebrow">Lo que más nos piden en las reseñas</p>
+        <h2 id="olla-titulo" class="titulo" data-olla-titulo>{inicial.titulo}</h2>
+        <p class="muted">Comida casera del día, como en la casa. <span class="pendiente">[SUPUESTO] menú de ejemplo: el dueño lo cambia cada día</span></p>
+      </header>
+      {Object.entries(olla).map(([d, platos]) => (
+        <ul role="list" class="platos" data-olla-dia={d} hidden={Number(d) !== inicial.dia} aria-label={`Olla del ${DIAS[Number(d)]}`}>
+          {platos.map((p) => (
+            <li>
+              <span class="nombre">{p.nombre}</span>
+              <span class="linea" aria-hidden="true"></span>
+              {p.precio === null
+                ? <span class="pendiente">[PENDIENTE precio]</span>
+                : <span class="precio">{formatoPrecio(p.precio)}</span>}
+              {p.precio !== null && <BotonAgregar id={p.id} nombre={p.nombre} precio={p.precio} />}
+            </li>
+          ))}
+        </ul>
+      ))}
+      <p class="pie-pizarra">Escríbenos antes de las 12:00 y te guardamos tu plato.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { olla } from '../data/olla';
+  import { ollaDelDia } from '../lib/olla';
+  import { negocio } from '../data/negocio';
+  function pintar() {
+    const t = document.querySelector('[data-olla-titulo]'); if (!t) return;
+    const r = ollaDelDia(new Date(), olla, negocio.horario, negocio.feriados);
+    t.textContent = r.titulo;
+    document.querySelectorAll<HTMLElement>('[data-olla-dia]').forEach((ul) => (ul.hidden = Number(ul.dataset.ollaDia) !== r.dia));
+  }
+  document.addEventListener('astro:page-load', pintar);
+</script>
+
+<style>
+  .pizarra {
+    display: grid; gap: var(--space-5); padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-card); background: var(--ss-chrome);
+    border: 10px solid color-mix(in srgb, var(--ss-primary-800, var(--ss-chrome)) 80%, var(--ss-background));
+    box-shadow: inset 0 0 60px rgb(0 0 0 / 0.45);
+  }
+  header { display: grid; gap: var(--space-2); }
+  .platos { display: grid; gap: var(--space-3); }
+  .platos li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); }
+  .nombre { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.2; }
+  .linea { flex: 1; min-width: var(--space-4); border-bottom: 2px dotted color-mix(in srgb, var(--ss-foreground) 30%, transparent); align-self: end; margin-bottom: 0.4em; }
+  .precio { font-weight: 800; font-size: 1.125rem; color: var(--ss-accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pie-pizarra { font-weight: 600; color: var(--ss-primary); }
+  @media (max-width: 479px) {
+    .platos li { flex-wrap: wrap; }
+    .nombre { flex-basis: 100%; }
+    .linea { display: none; }
+    .platos li > :last-child { margin-left: auto; }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+/* Tarjeta de producto: foto propia, nombre y descripción literales de la carta, precio y "+". */
+import Foto from './Foto.astro';
+import Precio from './Precio.astro';
+import BotonAgregar from './kit/BotonAgregar.astro';
+import type { Item } from '../data/carta';
+interface Props { item: Item; sizes?: string; promo?: boolean; compacto?: boolean }
+const { item, sizes = '(min-width: 1200px) 280px, (min-width: 720px) 30vw, 44vw', promo = false, compacto = false } = Astro.props;
+---
+<article class:list={['producto', { promo, compacto }]}>
+  {item.foto && (
+    <div class="foto">
+      <Foto id={item.foto} alt={item.nombre} sizes={sizes} widths={[240, 320, 480, 640]} />
+    </div>
+  )}
+  <div class="info">
+    <h3>{item.nombre}</h3>
+    {item.descripcion && !compacto && <p class="desc">{item.descripcion}</p>}
+    <div class="pie">
+      <Precio valor={item.precio} />
+      <BotonAgregar id={item.id} nombre={item.nombre} precio={item.precio} />
+    </div>
+  </div>
+</article>
+
+<style>
+  .producto {
+    display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: clip;
+    border-radius: var(--radius-card); background: var(--ss-surface); border: 1px solid var(--ss-border);
+  }
+  .promo { border: 0; padding: 6px; background-image: conic-gradient(var(--papel) 25%, var(--ss-background) 0 50%, var(--papel) 0 75%, var(--ss-background) 0); background-size: 16px 16px; }
+  .promo .foto, .promo .info { background: var(--ss-surface); }
+  .promo .foto { border-radius: 8px 8px 0 0; overflow: clip; }
+  .promo .info { border-radius: 0 0 8px 8px; }
+  .foto { aspect-ratio: 1; overflow: clip; background: var(--ss-background); }
+  .foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .info { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-2); padding: var(--space-4); }
+  h3 { font-family: var(--font-display); font-weight: 400; font-size: 1.125rem; line-height: 1.2; }
+  .desc { font-size: 0.875rem; color: var(--ss-muted-foreground); }
+  .pie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+  .pie :global(.precio) { font-size: 1.125rem; font-weight: 800; color: var(--ss-accent); }
+  @media (max-width: 479px) { .info { padding: var(--space-3); } h3 { font-size: 1rem; } }
+</style>

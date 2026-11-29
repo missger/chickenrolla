@@ -1,0 +1,32 @@
+---
+/* "¿Queda pollo?" — por horario (la última hora avisa). El estado manual del dueño queda como add-on. */
+import { estadoPollo } from '../lib/pollo';
+import { negocio } from '../data/negocio';
+// Texto SSR del mismo largo aproximado que el final (evita CLS); el script lo corrige en el cliente.
+const inicial = estadoPollo(new Date(), negocio.horario, negocio.feriados);
+---
+<p class="pollo" data-pollo data-nivel={inicial.nivel}>
+  <span class="punto" aria-hidden="true"></span>
+  <span data-pollo-texto>{inicial.texto}</span>
+</p>
+
+<script>
+  import { estadoPollo } from '../lib/pollo';
+  import { negocio } from '../data/negocio';
+  function pintar() {
+    const e = estadoPollo(new Date(), negocio.horario, negocio.feriados);
+    document.querySelectorAll<HTMLElement>('[data-pollo]').forEach((el) => {
+      el.dataset.nivel = e.nivel;
+      el.querySelector('[data-pollo-texto]')!.textContent = e.texto;
+    });
+  }
+  document.addEventListener('astro:page-load', pintar);
+</script>
+
+<style>
+  .pollo { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; font-weight: 600; color: var(--ss-foreground); }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: var(--ss-muted-foreground); flex: none; }
+  .pollo[data-nivel='hay'] .punto { background: var(--ss-success); }
+  .pollo[data-nivel='ultimos'] .punto { background: var(--ss-warning); }
+  .pollo[data-nivel='ultimos'] { color: var(--ss-warning); }
+</style>

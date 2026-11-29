@@ -1,0 +1,43 @@
+---
+/* Promos de pollo (las más pedidas en Uber Eats: Familiar 95% de 134, Para 2 98% de 119) y lo más pedido. */
+import Producto from './Producto.astro';
+import { itemPorId } from '../data/carta';
+import { ruta } from '../lib/ruta';
+const promos = ['promocion-familiar', 'promocion-para-2', 'promocion-individual-pechuga', 'promocion-individual-trutro'].map((id) => itemPorId(id)!);
+const favoritos = ['pollo-entero', 'papas-fritas-doble', 'macarrones-con-queso-cheddar-y-tocino-crispy', 'lasana-bolonesa', 'tres-leches', 'leche-asada'].map((id) => itemPorId(id)!);
+---
+<section class="seccion diferida" id="promos" aria-labelledby="promos-titulo">
+  <div class="contenedor">
+    <header class="cabecera" data-reveal>
+      <p class="eyebrow">Pollo asado + papas fritas</p>
+      <h2 id="promos-titulo" class="titulo">Las promos <em>de siempre</em></h2>
+      <p>Toca + para sumarlas a tu pedido. Mismos precios que en la app.</p>
+    </header>
+    <ul role="list" class="grilla">
+      {promos.map((p) => <li data-reveal><Producto item={p} promo /></li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="seccion diferida" id="favoritos" aria-labelledby="favoritos-titulo">
+  <div class="contenedor">
+    <header class="cabecera" data-reveal>
+      <p class="eyebrow">Lo más pedido</p>
+      <h2 id="favoritos-titulo" class="titulo">Para completar <em>la mesa</em></h2>
+    </header>
+    <ul role="list" class="grilla grilla--6">
+      {favoritos.map((p) => <li data-reveal><Producto item={p} compacto /></li>)}
+    </ul>
+    <p class="mas"><a href={ruta('/carta')}>Ver la carta completa (36 productos) →</a></p>
+  </div>
+</section>
+
+<style>
+  .grilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  @media (min-width: 960px) {
+    .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+    .grilla--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); }
+  }
+  .mas { margin-top: var(--space-5); }
+  .mas a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 800; color: var(--ss-primary); }
+</style>

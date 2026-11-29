@@ -57,7 +57,7 @@ const mitad = Math.ceil(items.length / 2);
   }
   .franja-kit {
     margin: 0; padding: 3px max(var(--space-4, 16px), env(safe-area-inset-left));
-    font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-align: center;
+    font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em; text-align: center;
     background: var(--_fg); color: var(--_bg);
   }
   ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; max-width: 560px; margin: 0 auto; padding: 0 max(4px, env(safe-area-inset-left)); list-style: none; }
@@ -65,7 +65,7 @@ const mitad = Math.ceil(items.length / 2);
   a, .accion { font: inherit; }
   li > a:not(.accion) {
     display: grid; justify-items: center; gap: 2px; min-height: 56px; min-width: 44px; width: 100%; padding: 8px 2px 6px;
-    text-decoration: none; color: var(--_muted); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.02em;
+    text-decoration: none; color: var(--_muted); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em;
   }
   li > a[aria-current='page'] { color: var(--_fg); }
   li > a[aria-current='page'] span { text-decoration: underline; text-decoration-color: var(--_ac); text-underline-offset: 4px; text-decoration-thickness: 2px; }
@@ -73,13 +73,13 @@ const mitad = Math.ceil(items.length / 2);
     position: relative; display: grid; justify-items: center; align-content: center; gap: 2px;
     width: 64px; height: 64px; margin-top: -22px; border: 0; border-radius: 50%; cursor: pointer;
     background: var(--_ac); color: var(--_acfg); text-decoration: none;
-    font-size: 0.625rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    font-size: 0.875rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
     box-shadow: 0 0 0 4px var(--_bg), 0 6px 16px rgb(0 0 0 / 0.3);
   }
   .accion:active { transform: scale(0.96); }
   .insignia {
     position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-    background: var(--_fg); color: var(--_bg); font-size: 0.6875rem; line-height: 20px; text-align: center;
+    background: var(--_fg); color: var(--_bg); font-size: 0.875rem; line-height: 20px; text-align: center;
   }
   .insignia[hidden] { display: none; }
   :global(body) { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }

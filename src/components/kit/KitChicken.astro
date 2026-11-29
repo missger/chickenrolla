@@ -1,0 +1,21 @@
+---
+/* Kit app de ChickenRolla: barra (Inicio · Carta · [Pedir] · Olla · Oficina), hoja de pedido e instalar. */
+import BarraApp from './BarraApp.astro';
+import Pedido from './Pedido.astro';
+import InstalarApp from './InstalarApp.astro';
+import { ruta } from '../../lib/ruta';
+import { negocio } from '../../data/negocio';
+interface Props { actual: string }
+const { actual } = Astro.props;
+---
+<BarraApp actual={actual} accion={{ tipo: 'pedido', label: 'Pedir', icono: 'bolsa' }} items={[
+  { id: 'inicio', href: ruta('/'), label: 'Inicio', icono: 'inicio' },
+  { id: 'carta', href: ruta('/carta'), label: 'Carta', icono: 'carta' },
+  { id: 'olla', href: ruta('/#olla'), label: 'La olla', icono: 'olla' },
+  { id: 'oficina', href: ruta('/oficina'), label: 'Oficina', icono: 'maletin' },
+]} />
+<Pedido local={negocio.nombre} whatsapp={negocio.whatsapp} clave="chickenrolla" />
+<InstalarApp nombre={negocio.nombre} />
+<style is:global>
+  .barra-app, .hoja-pedido, .instalar { --kit-bg: var(--carbon); --kit-fg: var(--ss-foreground); --kit-muted: var(--ss-muted-foreground); --kit-accent: var(--ss-primary); --kit-accent-fg: var(--ss-primary-foreground); }
+</style>

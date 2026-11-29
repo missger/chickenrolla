@@ -1,0 +1,48 @@
+---
+/* Dónde retirar: dirección, horario y foto del pack para llevar. */
+import Foto from './Foto.astro';
+import Icono from './Icono.astro';
+import EstadoAbierto from './EstadoAbierto.astro';
+import { negocio } from '../data/negocio';
+---
+<section class="seccion diferida" id="retiro" aria-labelledby="retiro-titulo">
+  <div class="contenedor retiro">
+    <div class="foto" data-reveal>
+      <Foto id="pack-retiro" alt="Pollo asado y conos de papas fritas en el pack para llevar de ChickenRolla" sizes="(min-width: 960px) 480px, 90vw" widths={[320, 480, 640, 960]} />
+    </div>
+    <div class="texto" data-reveal>
+      <p class="eyebrow">Retiro en el local</p>
+      <h2 id="retiro-titulo" class="titulo">Antonio Varas <em>2280</em></h2>
+      <p class="dir">{negocio.direccion} · {negocio.referencia}</p>
+      <EstadoAbierto />
+      <dl class="horario">
+        {negocio.horarioTexto.map((h) => (<div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>))}
+      </dl>
+      <p class="muted nota">Cierre de pedidos 30 minutos antes <span class="pendiente">[PENDIENTE confirmar]</span></p>
+      <div class="ctas">
+        <a class="cta" href={negocio.mapsUrl} target="_blank" rel="noopener"><Icono nombre="mapa" />Cómo llegar<span class="sr-only"> (se abre Google Maps)</span></a>
+        <a class="cta cta--linea" href={`https://wa.me/${negocio.whatsapp}`} target="_blank" rel="noopener"><Icono nombre="mensaje" />{negocio.telefonoVisible}<span class="sr-only"> (WhatsApp)</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .retiro { display: grid; gap: var(--space-6); align-items: center; }
+  @media (min-width: 960px) { .retiro { grid-template-columns: 1fr 1.1fr; } }
+  .foto { border-radius: var(--radius-card); overflow: clip; aspect-ratio: 4 / 3; }
+  .foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .texto { display: grid; gap: var(--space-4); justify-items: start; }
+  .dir { font-size: 1.125rem; }
+  .horario { display: grid; gap: var(--space-2); margin: 0; }
+  .horario div { display: flex; gap: var(--space-4); justify-content: space-between; min-width: min(320px, 100%); border-bottom: 1px dashed var(--ss-border); padding-bottom: var(--space-2); }
+  dt { color: var(--ss-muted-foreground); }
+  dd { margin: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .nota { font-size: 0.875rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .cta {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap-cta); padding-inline: var(--space-5);
+    border-radius: var(--radius-control); background: var(--ss-primary); color: var(--ss-primary-foreground); font-weight: 800; text-decoration: none;
+  }
+  .cta--linea { background: transparent; color: var(--ss-foreground); border: 1.5px solid color-mix(in srgb, var(--ss-foreground) 35%, transparent); }
+</style>

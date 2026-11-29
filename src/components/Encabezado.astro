@@ -1,43 +1,21 @@
 ---
+/* Encabezado de páginas interiores: logo (vuelve al inicio) + WhatsApp. La portada no lo usa (el hero lleva el logo). */
 import { ruta } from '../lib/ruta';
 import Logo from './Logo.astro';
 import Icono from './Icono.astro';
-import { whatsappUrl } from '../data/negocio';
-interface Props { actual: 'inicio' | 'carta' }
-const { actual } = Astro.props;
+import { negocio } from '../data/negocio';
 ---
 <header class="encabezado">
   <div class="contenedor fila">
-    <a href={ruta("/")} class="marca" aria-label="Toulouse Café Bistró, inicio" aria-current={actual === 'inicio' ? 'page' : undefined}>
-      <Logo />
-    </a>
-    <nav aria-label="Principal">
-      <a href={ruta("/carta")} class="enlace" aria-current={actual === 'carta' ? 'page' : undefined}>La carta</a>
-      <a href={whatsappUrl} class="enlace icono" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp (se abre en otra pestaña)">
-        <Icono nombre="mensaje" tamano={22} />
-      </a>
-    </nav>
+    <a href={ruta('/')} class="marca" aria-label="ChickenRolla, inicio"><Logo etiqueta="" /></a>
+    <a href={`https://wa.me/${negocio.whatsapp}`} class="wa" target="_blank" rel="noopener"><Icono nombre="mensaje" tamano={20} /><span>Escríbenos</span><span class="sr-only"> por WhatsApp (se abre en otra pestaña)</span></a>
   </div>
 </header>
 
 <style>
-  .encabezado {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 50;
-    padding-top: env(safe-area-inset-top);
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--ss-background) 80%, transparent), transparent);
-  }
-  .fila { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
-  .marca { display: flex; align-items: center; min-height: var(--tap); width: 112px; }
-  nav { display: flex; align-items: center; gap: var(--space-2); }
-  .enlace {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: var(--tap); min-width: var(--tap);
-    padding-inline: var(--space-3);
-    font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-    text-decoration: none; color: var(--ss-foreground);
-  }
-  .enlace.icono { padding-inline: 0; color: var(--brand-sand); }
-  .enlace[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--ss-primary); text-underline-offset: 0.5em; }
+  .encabezado { padding-top: env(safe-area-inset-top); border-bottom: 1px solid var(--ss-border); background: var(--ss-background); }
+  .fila { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: var(--space-4); }
+  .marca { display: flex; align-items: center; min-height: var(--tap); width: 150px; }
+  .wa { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-inline: var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--ss-border); color: var(--ss-foreground); text-decoration: none; font-weight: 700; font-size: 0.875rem; }
+  .wa :global(svg) { color: var(--ss-success); }
 </style>

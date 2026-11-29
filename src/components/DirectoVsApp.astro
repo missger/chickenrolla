@@ -1,0 +1,61 @@
+---
+/* Comparación honesta pedido directo vs. app. Datos: mismos precios verificados en Uber Eats y Justo (29-11-2026);
+   comisión 25–30% = estimación del gremio gastronómico (El Mostrador, 2020); la real queda [PENDIENTE]. */
+import { negocio } from '../data/negocio';
+const filas = [
+  { que: 'Precio', directo: 'El de la carta, sin cargos extra', app: 'El de la carta + envío y cargos de la app' },
+  { que: 'Tu pedido', directo: 'Lo retiras caliente a la hora que eliges', app: 'Depende de que llegue un repartidor' },
+  { que: 'Para el local', directo: 'Queda el 100% en el barrio', app: 'La app se queda con cerca de un 25–30%' },
+];
+---
+<section class="seccion" id="directo" aria-labelledby="directo-titulo">
+  <div class="contenedor">
+    <header class="cabecera" data-reveal>
+      <p class="eyebrow">Pide directo a tu vecino</p>
+      <h2 id="directo-titulo" class="titulo">Mismo pollo, <em>mejor trato</em></h2>
+      <p>Ya nos conoces por la app. Pidiendo acá te ahorras los cargos y ayudas a que el local siga siendo del barrio.</p>
+    </header>
+
+    <div class="tabla" role="table" aria-label="Pedir directo comparado con pedir por app" data-reveal>
+      <div class="fila cabeza" role="row">
+        <span role="columnheader"><span class="sr-only">Qué</span></span>
+        <span role="columnheader" class="col-directo">Directo</span>
+        <span role="columnheader">App de delivery</span>
+      </div>
+      {filas.map((f) => (
+        <div class="fila" role="row">
+          <span role="rowheader" class="que">{f.que}</span>
+          <span role="cell" class="col-directo">{f.directo}</span>
+          <span role="cell" class="app">{f.app}</span>
+        </div>
+      ))}
+      <div class="fila regalo" role="row">
+        <span role="rowheader" class="que">Regalo</span>
+        <span role="cell" class="col-directo">Un detalle de la casa por pedir directo <span class="pendiente">[PENDIENTE: lo define el dueño]</span></span>
+        <span role="cell" class="app">—</span>
+      </div>
+    </div>
+
+    <p class="nota muted">¿Prefieres que te lo lleven? También estamos en <a href={negocio.uberUrl} target="_blank" rel="noopener">Uber Eats<span class="sr-only"> (se abre en otra pestaña)</span></a> ({negocio.uberNota} con {negocio.uberCalificaciones} calificaciones).</p>
+  </div>
+</section>
+
+<style>
+  .tabla { display: grid; border-radius: var(--radius-card); overflow: clip; border: 1px solid var(--ss-border); background: var(--ss-surface); }
+  .fila { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); padding: var(--space-4); border-top: 1px solid var(--ss-border); }
+  .fila:first-child { border-top: 0; }
+  .que { grid-column: 1 / -1; font-size: 0.875rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ss-muted-foreground); }
+  .cabeza { font-weight: 800; background: var(--ss-chrome); }
+  .cabeza > :first-child { display: none; }
+  .col-directo { color: var(--ss-foreground); font-weight: 600; }
+  .cabeza .col-directo { color: var(--ss-primary); }
+  .app { color: var(--ss-muted-foreground); }
+  .regalo { background: color-mix(in srgb, var(--ss-primary) 8%, transparent); }
+  .nota { margin-top: var(--space-4); font-size: 0.875rem; }
+  .nota a { display: inline-block; min-height: var(--tap); line-height: var(--tap); }
+  @media (min-width: 720px) {
+    .fila { grid-template-columns: 10rem 1fr 1fr; align-items: center; }
+    .que { grid-column: auto; }
+    .cabeza > :first-child { display: block; }
+  }
+</style>
