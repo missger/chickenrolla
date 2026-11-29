@@ -5,12 +5,12 @@ const ZONA = 'America/Santiago';
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const DIA_IDX: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
-const minutos = (hhmm: string) => {
+export const minutos = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 };
 
-function ahoraEnSantiago(now: Date) {
+export function ahoraEnSantiago(now: Date) {
   const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: ZONA, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
@@ -24,7 +24,7 @@ function ahoraEnSantiago(now: Date) {
 }
 
 /** 'YYYY-MM-DD' del día calendario de Santiago desplazado `d` días. */
-const isoDia = (fechaUtc: number, d: number) => new Date(fechaUtc + d * 86_400_000).toISOString().slice(0, 10);
+export const isoDia = (fechaUtc: number, d: number) => new Date(fechaUtc + d * 86_400_000).toISOString().slice(0, 10);
 
 /** Estado abierto/cerrado calculado siempre en hora de Santiago. `feriados` en formato 'YYYY-MM-DD'. */
 export function estadoAbierto(now: Date, horario: Horario, feriados: readonly string[] = []): Estado {
