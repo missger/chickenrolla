@@ -4,7 +4,8 @@ import { estadoAbierto } from '../src/lib/horario.ts';
 import { formatoPrecio } from '../src/lib/precio.ts';
 import { negocio } from '../src/data/negocio.ts';
 
-const { horario, feriados } = negocio;
+const { horario } = negocio;
+const feriados = ['2026-12-08']; // lista de prueba: negocio.feriados queda vacío hasta que el dueño confirme
 const caso = (iso: string) => estadoAbierto(new Date(iso), horario);
 
 test('martes 13:00 Santiago → abierto, cierra 20:00', () => {

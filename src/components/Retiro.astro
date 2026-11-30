@@ -18,7 +18,7 @@ import { negocio } from '../data/negocio';
       <dl class="horario">
         {negocio.horarioTexto.map((h) => (<div><dt>{h.dias}</dt><dd>{h.horas}</dd></div>))}
       </dl>
-      <p class="muted nota">Cierre de pedidos 30 minutos antes <span class="pendiente">[PENDIENTE confirmar]</span></p>
+      <p class="muted nota">Cierre de pedidos 30 minutos antes · ¿Abre en feriados? <span class="pendiente">[PENDIENTE confirmar]</span></p>
       <div class="ctas">
         <a class="cta" href={negocio.mapsUrl} target="_blank" rel="noopener"><Icono nombre="mapa" />Cómo llegar<span class="sr-only"> (se abre Google Maps)</span></a>
         <a class="cta cta--linea" href={`https://wa.me/${negocio.whatsapp}`} target="_blank" rel="noopener"><Icono nombre="mensaje" />{negocio.telefonoVisible}<span class="sr-only"> (WhatsApp)</span></a>

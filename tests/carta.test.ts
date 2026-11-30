@@ -42,3 +42,12 @@ test('reseñas con autor y texto', () => {
   assert.ok(resenas.length >= 6);
   assert.ok(resenas.every((r) => r.autor && r.texto));
 });
+
+test('feriados vacío hasta que el dueño confirme si abre (no se inventa cierre)', () => {
+  assert.equal(negocio.feriados.length, 0);
+});
+
+test('reseña de Cata Paz completa y literal (incluye el pedido de Pluxee)', () => {
+  const r = resenas.find((x) => x.autor === 'Cata Paz')!;
+  assert.ok(r.texto.endsWith('Podrían considerar pago con pluxee junaeb🥹'));
+});

@@ -59,9 +59,9 @@ const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${St
 /**
  * Horas de retiro ofrecibles: desde ahora + `margen` (redondeado a `paso`) hasta el cierre − 30 min.
  * Si hoy ya no queda ninguna, las del próximo día abierto desde la apertura + 30 min.
- * "lo antes posible" solo si el local está abierto ahora.
+ * "lo antes posible" solo si el local está abierto ahora. `dia` es la etiqueta para la hoja; `fecha` ("lunes 30/11") va en el mensaje.
  */
-export function horasRetiro(now: Date, horario: Horario, feriados: readonly string[] = [], paso = 30, margen = 20): { dia: string; horas: string[] } {
+export function horasRetiro(now: Date, horario: Horario, feriados: readonly string[] = [], paso = 30, margen = 20): { dia: string; fecha: string; horas: string[] } {
   const { dia, min, fecha } = ahoraEnSantiago(now);
   for (let d = 0; d <= 14; d++) {
     const idx = (dia + d) % 7;
@@ -74,9 +74,14 @@ export function horasRetiro(now: Date, horario: Horario, feriados: readonly stri
     for (let m = desde; m <= ultima; m += paso) horas.push(hhmm(m));
     if (!horas.length) continue;
     const abierto = d === 0 && min >= abre && min < minutos(h[1]);
-    return { dia: d === 0 ? 'hoy' : d === 1 ? 'mañana' : `el ${DIAS[idx]}`, horas: abierto ? ['lo antes posible', ...horas] : horas };
+    const [, mm, dd] = isoDia(fecha, d).split('-');
+    return {
+      dia: d === 0 ? 'hoy' : d === 1 ? 'mañana' : `el ${DIAS[idx]}`,
+      fecha: `${DIAS[idx]} ${dd}/${mm}`, // absoluto: el dueño puede leer el mensaje otro día
+      horas: abierto ? ['lo antes posible', ...horas] : horas,
+    };
   }
-  return { dia: '', horas: [] };
+  return { dia: '', fecha: '', horas: [] };
 }
 
 /** Celular chileno → "569XXXXXXXX". Fijos y enlaces wa.me/message (sin número) → null. */

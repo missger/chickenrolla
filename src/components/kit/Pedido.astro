@@ -48,6 +48,7 @@ const numero = numeroWhatsApp(whatsapp);
       <button type="button" class="copiar" data-pedido-copiar>Copiar pedido</button>
       <button type="button" class="vaciar" data-pedido-vaciar>Vaciar</button>
     </div>
+    <p class="estado-hoja" role="status" aria-live="polite" data-pedido-estado-hoja></p>
   </div>
 </dialog>
 <p class="toast-pedido" role="status" aria-live="polite" data-pedido-toast></p>
@@ -69,8 +70,8 @@ const numero = numeroWhatsApp(whatsapp);
     const modo = d.querySelector<HTMLInputElement>('[data-pedido-modo]:checked')?.value as Entrega['modo'] | undefined;
     const sel = d.querySelector<HTMLSelectElement>('[data-pedido-hora]');
     if (!modo || !sel?.value) return undefined;
-    const dia = d.querySelector('[data-pedido-dia]')?.textContent?.replace(/[()]/g, '').trim();
-    return { modo, hora: sel.value === 'lo antes posible' || dia === 'hoy' ? sel.value : `${dia} ${sel.value}` };
+    // Fecha absoluta ("lunes 30/11 13:00"): el dueño puede leer el mensaje otro día.
+    return { modo, hora: sel.value === 'lo antes posible' ? sel.value : `${d.dataset.fecha ?? ''} ${sel.value}`.trim() };
   }
 
   function horas(d: HTMLDialogElement) {
@@ -78,6 +79,7 @@ const numero = numeroWhatsApp(whatsapp);
     const previa = sel.value;
     const r = horasRetiro(new Date(), negocio.horario, negocio.feriados);
     d.querySelector('[data-pedido-dia]')!.textContent = r.dia ? `(${r.dia})` : '';
+    d.dataset.fecha = r.fecha;
     sel.replaceChildren(...r.horas.map((h) => new Option(h, h)));
     if (r.horas.includes(previa)) sel.value = previa;
   }
@@ -95,8 +97,9 @@ const numero = numeroWhatsApp(whatsapp);
       li.querySelector('.n')!.textContent = x.para ? `${x.para} · ${x.nombre}` : x.nombre;
       li.querySelector('b')!.textContent = String(x.cant);
       li.querySelector('.p')!.textContent = formatoPrecio(x.precio * x.cant);
-      li.querySelector('[data-menos]')!.setAttribute('aria-label', `Quitar uno de ${x.nombre}`);
-      li.querySelector('[data-mas]')!.setAttribute('aria-label', `Agregar uno de ${x.nombre}`);
+      const de = x.para ? ` (${x.para})` : '';
+      li.querySelector('[data-menos]')!.setAttribute('aria-label', `Quitar uno de ${x.nombre}${de}`);
+      li.querySelector('[data-mas]')!.setAttribute('aria-label', `Agregar uno de ${x.nombre}${de}`);
       li.dataset.id = x.id;
       if (x.para) li.dataset.para = x.para;
       return li;
@@ -109,8 +112,24 @@ const numero = numeroWhatsApp(whatsapp);
 
   let tt: ReturnType<typeof setTimeout>;
   function avisar(t: string) {
+    // Con la hoja abierta (modal) lo de afuera queda inerte y debajo: el aviso va dentro de la hoja.
+    const d = dlg();
+    if (d?.open) {
+      const s = d.querySelector<HTMLElement>('[data-pedido-estado-hoja]')!;
+      s.textContent = t; clearTimeout(tt); tt = setTimeout(() => (s.textContent = ''), 2500);
+      return;
+    }
     const el = document.querySelector<HTMLElement>('[data-pedido-toast]'); if (!el) return;
     el.textContent = t; el.classList.add('visible'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('visible'), 1800);
+  }
+
+  /** pintar() rehace las líneas: devuelve el foco al mismo botón de la misma línea (o a la siguiente / al cierre). */
+  function reenfocar(li: HTMLElement, attr: 'data-mas' | 'data-menos') {
+    const d = dlg()!;
+    const lis = [...d.querySelectorAll<HTMLElement>('[data-pedido-lineas] li')];
+    const misma = lis.find((x) => x.dataset.id === li.dataset.id && (x.dataset.para ?? '') === (li.dataset.para ?? ''));
+    const destino = misma?.querySelector<HTMLElement>(`[${attr}]`) ?? lis[0]?.querySelector<HTMLElement>(`[${attr}]`) ?? d.querySelector<HTMLElement>('[data-cerrar-pedido]');
+    destino?.focus();
   }
 
   function abrir() {
@@ -131,8 +150,9 @@ const numero = numeroWhatsApp(whatsapp);
     if (t.closest('[data-abrir-pedido]')) { abrir(); return; }
     if (t.closest('[data-cerrar-pedido]')) { dlg()?.close(); return; }
     const li = t.closest<HTMLElement>('[data-pedido-lineas] li');
-    if (li && t.closest('[data-mas]')) { const x = leer().find((y) => y.id === li.dataset.id && (y.para ?? '') === (li.dataset.para ?? '')); if (x) guardar(agregar(leer(), x, x.para)); pintar(); return; }
-    if (li && t.closest('[data-menos]')) { guardar(quitar(leer(), li.dataset.id!, li.dataset.para)); pintar(); return; }
+    if (li && t.closest('[data-mas]')) { const x = leer().find((y) => y.id === li.dataset.id && (y.para ?? '') === (li.dataset.para ?? '')); if (x) guardar(agregar(leer(), x, x.para)); pintar(); reenfocar(li, 'data-mas'); return; }
+    if (li && t.closest('[data-menos]')) { guardar(quitar(leer(), li.dataset.id!, li.dataset.para)); pintar(); reenfocar(li, 'data-menos'); return; }
+    if (t.closest('[data-pedido-enviar]')) { const d = dlg()!; horas(d); pintar(); return; } // href al día justo antes de salir
     if (t.closest('[data-pedido-vaciar]')) { guardar([]); pintar(); return; }
     if (t.closest('[data-pedido-copiar]')) {
       const d = dlg()!;
@@ -191,6 +211,7 @@ const numero = numeroWhatsApp(whatsapp);
   .enviar { background: var(--_ac); color: var(--_acfg); }
   .copiar { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--_fg) 30%, transparent); }
   .vaciar { background: transparent; color: var(--_muted); border: 0; min-height: var(--tap); }
+  .estado-hoja { margin: 0; min-height: 1.4em; text-align: center; font-weight: 700; font-size: 0.875rem; color: var(--_ac); }
   .toast-pedido {
     position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom)); z-index: 70; margin: 0; transform: translate(-50%, 12px);
     padding: 8px 16px; border-radius: 999px; background: var(--kit-fg, var(--ss-foreground)); color: var(--kit-bg, var(--ss-surface));

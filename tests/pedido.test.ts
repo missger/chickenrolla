@@ -124,3 +124,13 @@ test('enlaceWhatsApp conserva & # emoji y saltos', () => {
   const u = enlaceWhatsApp('56931389599', 'Pan & queso #2 🍗\nÑuñoa');
   assert.equal(decodeURIComponent(u.split('text=')[1]), 'Pan & queso #2 🍗\nÑuñoa');
 });
+
+test('horasRetiro fuera de horario da el día absoluto para el mensaje (no "mañana")', () => {
+  const r = horasRetiro(new Date('2026-11-29T20:00:00Z'), H);
+  assert.equal(r.dia, 'mañana');
+  assert.equal(r.fecha, 'lunes 30/11');
+});
+
+test('horasRetiro hoy también trae la fecha absoluta', () => {
+  assert.equal(horasRetiro(new Date('2026-11-30T15:05:00Z'), H).fecha, 'lunes 30/11');
+});

@@ -26,13 +26,8 @@ export const negocio = {
   uberNota: '4.7',
   uberCalificaciones: '1.000+',
   horario,
-  /** Feriados de Chile (cerrado). [VERIFICAR] con el dueño si abre en feriados. */
-  feriados: [
-    '2026-12-08', '2026-12-25',
-    '2027-01-01', '2027-03-26', '2027-03-27', '2027-05-01', '2027-05-21', '2027-06-21',
-    '2027-06-28', '2027-07-16', '2027-08-15', '2027-09-18', '2027-09-19', '2027-10-11',
-    '2027-10-31', '2027-11-01', '2027-12-08', '2027-12-25',
-  ] as readonly string[],
+  /** [PENDIENTE] ¿Abre en feriados? Ninguna fuente lo dice: vacío hasta que el dueño confirme (no se inventa un cierre). */
+  feriados: [] as readonly string[],
   horarioTexto: [
     { dias: 'Lunes a viernes', horas: '11:00 – 20:00' },
     { dias: 'Sábado y domingo', horas: '11:00 – 16:00' },
