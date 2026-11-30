@@ -33,7 +33,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 :focus-visible {
   outline: 2px solid var(--ss-focus);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
 }
 
 /* Títulos slab de rotisería (como el wordmark y las piezas de IG). Escala D-002: 24/32/44/60. */
