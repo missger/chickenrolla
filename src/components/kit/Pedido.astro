@@ -5,6 +5,7 @@
  * por cuenta propia, hora (horasRetiro en hora de Santiago) y nota.
  */
 import { numeroWhatsApp } from '../../lib/pedido';
+import { ruta } from '../../lib/ruta';
 interface Props { local: string; whatsapp?: string | null; clave: string }
 const { local, whatsapp, clave } = Astro.props;
 const numero = numeroWhatsApp(whatsapp);
@@ -22,8 +23,12 @@ const numero = numeroWhatsApp(whatsapp);
       <input type="text" maxlength="30" autocomplete="given-name" placeholder="Tu nombre" data-pedido-para />
     </label>
 
-    <p class="vacio" data-pedido-vacio>Toca <b>+</b> en un plato para agregarlo.</p>
+    <div class="vacio" data-pedido-vacio>
+      <p>Todavía no hay nada. En la carta, toca <b>+</b> en lo que se te antoje.</p>
+      <a class="ir-carta" href={ruta('/carta/')} data-ir-carta>¡Vamos a elegir de la carta!</a>
+    </div>
     <ul role="list" class="lineas" data-pedido-lineas></ul>
+    <a class="seguir" href={ruta('/carta/')} data-ir-carta data-pedido-con-items hidden>+ Agregar algo más de la carta</a>
 
     <fieldset class="entrega" data-pedido-con-items hidden>
       <legend>¿Cómo lo recibes?</legend>
@@ -148,6 +153,7 @@ const numero = numeroWhatsApp(whatsapp);
       return;
     }
     if (t.closest('[data-abrir-pedido]')) { abrir(); return; }
+    if (t.closest('[data-ir-carta]')) { dlg()?.close(); return; } // el enlace sigue a /carta/ con el nombre guardado
     if (t.closest('[data-cerrar-pedido]')) { dlg()?.close(); return; }
     const li = t.closest<HTMLElement>('[data-pedido-lineas] li');
     if (li && t.closest('[data-mas]')) { const x = leer().find((y) => y.id === li.dataset.id && (y.para ?? '') === (li.dataset.para ?? '')); if (x) guardar(agregar(leer(), x, x.para)); pintar(); reenfocar(li, 'data-mas'); return; }
@@ -185,6 +191,11 @@ const numero = numeroWhatsApp(whatsapp);
   h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 2rem; }
   .cerrar { width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--_fg) 10%, transparent); color: inherit; font-size: 1.125rem; cursor: pointer; }
   .vacio, .aviso { color: var(--_muted); font-size: 0.875rem; margin: 0; }
+  .vacio { display: grid; gap: var(--space-3); }
+  .vacio[hidden], .seguir[hidden] { display: none; }
+  .vacio p { margin: 0; }
+  .ir-carta { display: grid; place-items: center; min-height: var(--tap-cta); border-radius: var(--radius-control); background: var(--_ac); color: var(--_acfg); font-weight: 800; text-decoration: none; }
+  .seguir { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--_fg); font-weight: 700; text-underline-offset: 0.2em; }
   .lineas { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; max-height: 30svh; overflow: auto; }
   .lineas :global(li) { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--space-3); align-items: center; padding-bottom: var(--space-2); border-bottom: 1px dashed color-mix(in srgb, var(--_fg) 20%, transparent); }
   .lineas :global(.n) { font-weight: 600; }
